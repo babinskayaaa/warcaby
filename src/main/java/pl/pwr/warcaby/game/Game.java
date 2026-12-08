@@ -6,26 +6,54 @@ import java.util.List;
 import pl.pwr.warcaby.model.Board;
 import pl.pwr.warcaby.model.Color;
 import pl.pwr.warcaby.model.Move;
+import pl.pwr.warcaby.rules.BasicRules;
 import pl.pwr.warcaby.rules.MoveResult;
+import pl.pwr.warcaby.rules.MoveValidator;
 
-// Gra – jedyne miejsce, przez które serwer komunikuje się z logiką.
-// NA RAZIE przyjmuje każdy ruch; prawdziwe zasady dodamy później.
+// Gra – jedyne miejsce, przez które serwer komunikuje się z logiką
 public class Game {
-    private final Board board = new Board();
+    private final Board board;
+    private final MoveValidator rules;
     private final List<GameListener> listeners = new ArrayList<>();
     private Color currentTurn = Color.WHITE; // zaczynają białe
 
-    public MoveResult makeMove(Color player, Move move) {
+    // zwykła gra: plansza początkowa i podstawowe zasady
+    public Game() {
+        this(Board.createInitial(), new BasicRules());
+    }
+
+    // gra z własną planszą i zasadami (przydaje się w testach)
+    public Game(Board board, MoveValidator rules) {
+        this.board = board;
+        this.rules = rules;
+    }
+
+    public synchronized MoveResult makeMove(Color player, Move move) {
+        // 1. czy to tura tego gracza
         if (player != currentTurn) {
             return MoveResult.invalid("Teraz ruch gracza " + currentTurn);
         }
 
-        currentTurn = currentTurn.opposite(); // zmiana tury
-
-        for (GameListener listener : listeners) {
-            listener.onMoveMade(move, player); // powiadom słuchaczy
+        // 2. czy ruch jest zgodny z zasadami
+        MoveResult result = rules.validate(board, move, player);
+        if (!result.isValid()) {
+            return result;
         }
-        return MoveResult.ok();
+
+        // 3. wykonanie ruchu
+        board.movePiece(move.getFrom(), move.getTo());
+        if (result.isCapture()) {
+            board.removePiece(result.getCaptured());
+        }
+
+        // 4. zmiana tury
+        currentTurn = currentTurn.opposite();
+
+        // 5. powiadomienie słuchaczy (np. serwera)
+        for (GameListener listener : listeners) {
+            listener.onMoveMade(move, player);
+        }
+        return result;
     }
 
     public void addListener(GameListener listener) {
