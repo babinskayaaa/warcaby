@@ -2,33 +2,40 @@ package pl.pwr.warcaby.protocol;
 
 import java.io.BufferedReader;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.InputStreamReader;
 
 public class Protocol {
 
-    public static void protocol(){
-        try{
-            BufferedReader reader = new BufferedReader(
-                    new InputStreamReader(System.in)
-            );
+    public static void protocol(BufferedReader reader){
+        try {
+            while (true) {
+                System.out.println("Enter command:");
+                String line = reader.readLine();
 
-            System.out.println("Enter command:");
-            String line = reader.readLine();
-
-            Command command = parse(line);
-
-            if (command == null) {
-                System.out.println("Invalid command");
-            } else if (command instanceof MoveCommand) {
-                MoveCommand move = (MoveCommand) command;
-                //polimorfizm
-
-                System.out.println("From: " + move.getFrom());
-                System.out.println("To: " + move.getTo());
-            } else if (command instanceof QuitCommand) {
-                System.out.println("Player wants to quit" );
+                if (line == null) {
+                    break;
                 }
-            } catch (IOException ex) {
+
+                Command command = parse(line);
+
+                if (command == null) {
+                    System.out.println("Invalid command");
+                }
+                else if (command instanceof MoveCommand) {
+                    MoveCommand move = (MoveCommand) command;
+                    //polimorfizm
+
+                    System.out.println("From: " + move.getFrom());
+                    System.out.println("To: " + move.getTo());
+                } else if (command instanceof QuitCommand) {
+                    System.out.println("Player wants to quit" );
+                    break;
+                }
+
+            }
+
+        }catch (IOException ex) {
             System.out.println("Error reading command");
         }
 
@@ -71,8 +78,23 @@ public class Protocol {
         return null;
     }
 
+    //method overloading
+    //Java zdecyduje, którą metodę wywołać, w zależności od typu argumentu
+    public static void protocol(InputStream inputStream){
+        BufferedReader reader = new BufferedReader(
+                new InputStreamReader(inputStream)
+        );
+
+        protocol(reader);
+    }
+
     public static void main(String[] args) {
-        protocol();
+        //Separation of Concerns
+        BufferedReader reader = new BufferedReader(
+                new InputStreamReader(System.in)
+        );
+
+        protocol(reader);
     }
 }
 
