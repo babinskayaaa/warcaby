@@ -89,12 +89,8 @@ public class Protocol {
     }
 
     public static void main(String[] args) {
-        //Separation of Concerns
-        BufferedReader reader = new BufferedReader(
-                new InputStreamReader(System.in)
-        );
-
-        protocol(reader);
+        protocol(System.in);
+        //System.in - rzeczywisty użytkownik wprowadzi tekst za pomocą klawiatury
     }
 }
 
