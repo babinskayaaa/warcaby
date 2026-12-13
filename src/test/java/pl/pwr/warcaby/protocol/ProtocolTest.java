@@ -2,13 +2,10 @@ package pl.pwr.warcaby.protocol;
 
 import org.junit.jupiter.api.Test;
 
-import java.io.ByteArrayInputStream;
+import java.io.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import java.io.BufferedReader;
-import java.io.InputStreamReader;
-import java.io.IOException;
 
 public class ProtocolTest {
 
@@ -35,6 +32,13 @@ public class ProtocolTest {
     }
 
     @Test
+    public void shouldRejectInvalidCoordinates() {
+        assertNull(Protocol.parse("MOVE A9-B4"));
+        assertNull(Protocol.parse("MOVE Z3-B4"));
+        assertNull(Protocol.parse("MOVE A3B4"));
+    }
+
+    @Test
     public void shouldRejectMoveWithoutCoordinates() {
         Command command = Protocol.parse("MOVE A3");
 
@@ -50,30 +54,47 @@ public class ProtocolTest {
 
     @Test
     public void shouldRejectEmptyCommand() {
-        Command command = Protocol.parse("");
-
-        assertNull(command);
+        assertNull(Protocol.parse(""));
+        assertNull(Protocol.parse("   "));
     }
 
     @Test
-    public void byteArrayInputStream() throws IOException {
-        //ByteArrayInputStream - umożliwia utworzenie sztucznego strumienia danych ze zwykłego ciągu znaków
-        //umożliwia symulowanie danych wprowadzanych przez użytkownika w zautomatyzowanych testach
-        ByteArrayInputStream input = new ByteArrayInputStream(
-                "MOVE A3-B4\nQUIT\n".getBytes()
-        );
-
+    public void testReadCommands() throws IOException, InvalidCommandException {
         BufferedReader reader = new BufferedReader(
-                new InputStreamReader(input)
+                new StringReader("MOVE A3-B4\nQUIT\n")
         );
 
-        assertEquals("MOVE A3-B4", reader.readLine());
-        assertEquals("QUIT", reader.readLine());
-        assertNull(reader.readLine());
+        //pierwsze polecenie to rzeczywiście MoveCommand?
+        //oczekiwano obiektu typu MoveCommand
+        assertInstanceOf(MoveCommand.class,
+                Protocol.readCommand(reader));  //odczytuje jeden wiersz i przekształca go w obiekt polecenia
+
+        assertInstanceOf(QuitCommand.class,
+                Protocol.readCommand(reader));
+
+        //Czy program poprawnie określa koniec strumienia wejściowego?
+        assertNull(Protocol.readCommand(reader));
     }
 
 
+
+    @Test
+    public void shouldThrowExceptionForInvalidCommand() {
+        BufferedReader reader = new BufferedReader(
+                new StringReader("HELLO\n")
+        );
+
+        // Sprawdzamy, czy metoda readCommand() rzuca wyjątek InvalidCommandException
+        // w przypadku podania nieprawidłowej komendy
+        assertThrows(
+                InvalidCommandException.class,
+                () -> Protocol.readCommand(reader)
+        );
+    }
+
 }
+
+
 
 //mvn test-compile
 //mvn test -Dtest=ProtocolTest

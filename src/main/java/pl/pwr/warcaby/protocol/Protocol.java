@@ -7,42 +7,60 @@ import java.io.InputStreamReader;
 
 public class Protocol {
 
-    public static void protocol(BufferedReader reader){
-        try {
-            while (true) {
-                System.out.println("Enter command:");
-                String line = reader.readLine();
+    public static void protocol(BufferedReader reader) {
+        while (true) {
+            System.out.println("Enter command:");
 
-                if (line == null) {
+            try {
+                Command command = readCommand(reader);
+
+                if (command == null) {
                     break;
                 }
 
-                Command command = parse(line);
-
-                if (command == null) {
-                    System.out.println("Invalid command");
-                }
-                else if (command instanceof MoveCommand) {
+                if (command instanceof MoveCommand) {
                     MoveCommand move = (MoveCommand) command;
-                    //polimorfizm
 
                     System.out.println("From: " + move.getFrom());
                     System.out.println("To: " + move.getTo());
+
                 } else if (command instanceof QuitCommand) {
-                    System.out.println("Player wants to quit" );
+                    System.out.println("Player wants to quit");
                     break;
                 }
 
-            }
+            } catch (InvalidCommandException ex) {
+                System.out.println(ex.getMessage());
 
-        }catch (IOException ex) {
-            System.out.println("Error reading command");
+            } catch (IOException ex) {
+                System.out.println("Error reading command");
+                break;
+            }
+        }
+    }
+
+
+    public static Command readCommand(BufferedReader reader)
+            throws IOException, InvalidCommandException {
+
+        String line = reader.readLine();
+
+        if (line == null) {
+            return null;
         }
 
+        Command command = parse(line);
+
+        if (command == null) {
+            throw new InvalidCommandException("Invalid command: " + line);
+        }
+
+        return command;
     }
 
 
     public static Command parse(String line) {
+
         //sprawdź, czy ciąg znaków jest pusty
         if (line == null || line.trim().isEmpty()) {
             return null;
@@ -50,18 +68,20 @@ public class Protocol {
 
         //usuń spacje i podziel według nich
         String[] parts = line.trim().split("\\s+");
+
         String command = parts[0];
 
         if ("MOVE".equals(command)) {
+
             if (parts.length != 2) {
                 return null;
             }
 
-            String[] coordinates = parts[1].split("-");
-
             if (!parts[1].matches("[A-H][1-8]-[A-H][1-8]")) {
                 return null;
             }
+
+            String[] coordinates = parts[1].split("-");
 
             return new MoveCommand(
                     coordinates[0],
@@ -69,6 +89,7 @@ public class Protocol {
             );
         }
         else if ("QUIT".equals(command)){
+
             if (parts.length != 1){
                 return null;
             }
@@ -87,6 +108,7 @@ public class Protocol {
 
         protocol(reader);
     }
+
 
     public static void main(String[] args) {
         protocol(System.in);
