@@ -13,14 +13,15 @@ public class Server {
     private static final int PORT = 5000;
 
     public void start() {
-        //открывает порт, на котором другие программы смогут подключаться к серверу
+        //otwiera port, do którego inne programy mogą się łączyć z serwerem
         try (ServerSocket serverSocket = new ServerSocket(PORT)) {
 
             System.out.println("Server started on port " + PORT);
             System.out.println("Waiting for players...");
 
             // First player
-            //Сервер ждёт подключения. Пока клиент не подключится, выполнение этой строки блокируется
+            //Serwer oczekuje na połączenie. Do momentu połączenia się
+            //klienta wykonywanie kodu w tym miejscu jest wstrzymane
             Socket whiteSocket = serverSocket.accept();
             System.out.println("First player connected.");
 
@@ -41,8 +42,8 @@ public class Server {
                     new ClientHandler(blackSocket, Color.BLACK);
 
             // Start separate threads
-            //Каждый игрок обслуживается независимо. Если один игрок отправляет команду,
-            // сервер всё равно может читать сообщения второго
+            // Każdy gracz jest obsługiwany niezależnie. Jeśli jeden z graczy wyśle polecenie,
+            // serwer nadal może odczytywać wiadomości drugiej strony
             new Thread(whitePlayer).start();
             new Thread(blackPlayer).start();
 
@@ -58,3 +59,5 @@ public class Server {
         server.start();
     }
 }
+
+// TODO: Nie przetestowali scenariusza, w którym pierwszy gracz rozłącza się, zanim drugi gracz się połączy

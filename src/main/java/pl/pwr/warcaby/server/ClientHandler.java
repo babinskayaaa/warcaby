@@ -14,9 +14,10 @@ import java.io.PrintWriter;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 
-//отвечает за общение сервера с одним конкретным игроком (белым или черным) в отдельном потоке
+// obsługuje komunikację między serwerem a konkretnym graczem
+// (grającym białymi lub czarnymi) w ramach oddzielnego wątku
 
-//Runnable позволяет передать объект обработчика в отдельный поток
+//Runnable umożliwia przekazanie obiektu obsługi do oddzielnego wątku
 public class ClientHandler implements Runnable {
 
     private final Socket socket;
@@ -27,13 +28,13 @@ public class ClientHandler implements Runnable {
         this.color = color;
     }
 
-    //выполняется параллельно для белых и для черных
+    //jest wykonywane równolegle dla białych i dla czarnych
     @Override
     public void run() {
 
         try (
-                //поток ввода
-                //UTF-8 (чтобы не было проблем с кириллицей или польскими буквами)
+                //strumień wejściowy
+                //UTF-8 (aby uniknąć problemów ze znakami cyrylickimi lub polskimi)
                 BufferedReader reader = new BufferedReader(
                         new InputStreamReader(
                                 socket.getInputStream(),
@@ -41,7 +42,7 @@ public class ClientHandler implements Runnable {
                         )
                 );
 
-                //поток вывода
+                //strumień wyjściowy
                 PrintWriter writer = new PrintWriter(
                         socket.getOutputStream(),
                         true
@@ -56,8 +57,8 @@ public class ClientHandler implements Runnable {
             while (true) {
 
                 try {
-                    //Метод блокирует поток и ждет, пока клиент пришлет строку,
-                    //а затем превращает текст в объект команды
+                    //Metoda blokuje wątek i czeka, aż klient wyśle ​​ciąg znaków,
+                    //a następnie przekształca tekst w obiekt polecenia
                     Command command = Protocol.readCommand(reader);
 
                     // null means that the connection was closed
@@ -90,7 +91,7 @@ public class ClientHandler implements Runnable {
 
             System.out.println(color + " player disconnected.");
 
-        } finally {  //Блок, который гарантированно сработает при любом выходе из try
+        } finally {  //Blok, który gwarantuje działanie przy każdym wyjściu try
 
             try {
                 socket.close();
