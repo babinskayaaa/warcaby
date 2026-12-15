@@ -2,43 +2,8 @@ package pl.pwr.warcaby.protocol;
 
 import java.io.BufferedReader;
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
 
 public class Protocol {
-
-    public static void protocol(BufferedReader reader) {
-        while (true) {
-            System.out.println("Enter command:");
-
-            try {
-                Command command = readCommand(reader);
-
-                if (command == null) {
-                    break;
-                }
-
-                if (command instanceof MoveCommand) {
-                    MoveCommand move = (MoveCommand) command;
-
-                    System.out.println("From: " + move.getFrom());
-                    System.out.println("To: " + move.getTo());
-
-                } else if (command instanceof QuitCommand) {
-                    System.out.println("Player wants to quit");
-                    break;
-                }
-
-            } catch (InvalidCommandException ex) {
-                System.out.println(ex.getMessage());
-
-            } catch (IOException ex) {
-                System.out.println("Error reading command");
-                break;
-            }
-        }
-    }
-
 
     public static Command readCommand(BufferedReader reader)
             throws IOException, InvalidCommandException {
@@ -99,20 +64,5 @@ public class Protocol {
         return null;
     }
 
-    //method overloading
-    //Java zdecyduje, którą metodę wywołać, w zależności od typu argumentu
-    public static void protocol(InputStream inputStream){
-        BufferedReader reader = new BufferedReader(
-                new InputStreamReader(inputStream)
-        );
-
-        protocol(reader);
-    }
-
-
-    public static void main(String[] args) {
-        protocol(System.in);
-        //System.in - rzeczywisty użytkownik wprowadzi tekst za pomocą klawiatury
-    }
 }
 

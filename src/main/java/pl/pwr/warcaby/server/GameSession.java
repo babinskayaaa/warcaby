@@ -146,6 +146,7 @@ public class GameSession implements GameListener {
     }
 
     public void playerReady(Color player) {
+        getPlayer(player).sendMessage("BOARD " + serializeBoard());
         if (player == Color.WHITE) {
             getPlayer(player).sendMessage("YOUR_TURN");
         } else {

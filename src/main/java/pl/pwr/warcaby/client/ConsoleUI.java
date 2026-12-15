@@ -1,8 +1,15 @@
 
 package pl.pwr.warcaby.client;
 
+import pl.pwr.warcaby.model.Board;
+
 import java.io.PrintWriter;
 import java.util.Scanner;
+
+import pl.pwr.warcaby.model.Color;
+import pl.pwr.warcaby.model.Piece;
+import pl.pwr.warcaby.model.Position;
+import pl.pwr.warcaby.view.BoardFormatter;
 
 public class ConsoleUI {
 
@@ -88,23 +95,21 @@ public class ConsoleUI {
         System.out.println(message);
     }
 
-    private void displayBoard(String board) {
-
-        String[] rows = board.split("/");
-
-        System.out.println("\n  A B C D E F G H");
-
-        for (int i = 0; i < rows.length; i++) {
-
-            StringBuilder line = new StringBuilder();
-
-            for (int j = 0; j < rows[i].length(); j++) {
-                line.append(rows[i].charAt(j)).append(" ");
+    // Odtwarzamy planszę z tekstu od serwera i wyświetlamy przez BoardFormatter
+    private void displayBoard(String text) {
+        String[] rows = text.split("/");
+        Board board = new Board();
+        for (int row = 0; row < 8; row++) {
+            for (int col = 0; col < 8; col++) {
+                char c = rows[row].charAt(col);
+                if (c == 'W') {
+                    board.placePiece(new Position(col, row), new Piece(Color.WHITE));
+                } else if (c == 'B') {
+                    board.placePiece(new Position(col, row), new Piece(Color.BLACK));
+                }
             }
-
-            System.out.println((i + 1) + " " + line);
         }
-
         System.out.println();
+        System.out.println(BoardFormatter.format(board));
     }
 }
