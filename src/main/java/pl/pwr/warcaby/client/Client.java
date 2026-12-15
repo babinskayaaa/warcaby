@@ -10,11 +10,17 @@ import java.nio.charset.StandardCharsets;
 
 public class Client {
 
-    private static final String HOST = "localhost";
+    private static final String DEFAULT_HOST = "localhost";
     private static final int PORT = 5000;
 
+    private final String host;
+
+    public Client(String host) {
+        this.host = host;
+    }
+
     public void start() {
-        try (Socket socket = new Socket(HOST, PORT)) {
+        try (Socket socket = new Socket(host, PORT)) {
 
             System.out.println("Connected to server.");
 
@@ -51,8 +57,9 @@ public class Client {
     }
 
     public static void main(String[] args) {
-        Client client = new Client();
+        // adres serwera można podać przy uruchomieniu, domyślnie localhost
+        String host = args.length > 0 ? args[0] : DEFAULT_HOST;
+        Client client = new Client(host);
         client.start();
     }
 }
-

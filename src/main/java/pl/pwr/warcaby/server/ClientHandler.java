@@ -87,7 +87,7 @@ public class ClientHandler implements Runnable {
                     if (command instanceof MoveCommand) {
                         MoveCommand moveCommand = (MoveCommand) command;
 
-                        //превращаем, например, строку "A3" в объект Position
+                        // zamieniamy np. tekst "A3" na obiekt Position
                         Move move = new Move(
                                 Position.parse(moveCommand.getFrom()),
                                 Position.parse(moveCommand.getTo())
