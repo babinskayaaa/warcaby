@@ -1,0 +1,88 @@
+classDiagram
+    direction TB
+
+    namespace model {
+        class Color {
+            <<enumeration>>
+            WHITE
+            BLACK
+            +opposite() Color
+        }
+        class Position {
+            -col : int
+            -row : int
+            +parse(text : String)$ Position
+        }
+        class Move {
+            -from : Position
+            -to : Position
+            +parse(text : String)$ Move
+        }
+        class Piece {
+            -color : Color
+        }
+        class Field {
+            -position : Position
+            -piece : Piece
+            +isEmpty() boolean
+            +isDark() boolean
+        }
+        class Board {
+            -fields : Field[8][8]
+            +createInitial()$ Board
+            +getPiece(pos : Position) Piece
+            +movePiece(from : Position, to : Position)
+            +removePiece(pos : Position)
+            +countPieces(color : Color) int
+        }
+    }
+
+    namespace rules {
+        class MoveValidator {
+            <<interface>>
+            +validate(board : Board, move : Move, player : Color) MoveResult
+        }
+        class BasicRules {
+            +validate(board : Board, move : Move, player : Color) MoveResult
+        }
+        class MoveResult {
+            -valid : boolean
+            -message : String
+            -captured : Position
+            +isValid() boolean
+            +isCapture() boolean
+        }
+    }
+
+    namespace game {
+        class Game {
+            -board : Board
+            -rules : MoveValidator
+            -currentTurn : Color
+            -listeners : List~GameListener~
+            +makeMove(player : Color, move : Move) MoveResult
+            +addListener(listener : GameListener)
+            +getCurrentTurn() Color
+        }
+        class GameListener {
+            <<interface>>
+            +onMoveMade(move : Move, player : Color)
+        }
+    }
+
+    namespace view {
+        class BoardFormatter {
+            +format(board : Board)$ String
+        }
+    }
+
+    Board "1" *-- "64" Field : składa się z
+    Field "1" o-- "0..1" Piece : stoi na
+    Piece --> "1" Color
+    Move --> "2" Position
+    BasicRules ..|> MoveValidator
+    MoveValidator ..> MoveResult : zwraca
+    Game "1" --> "1" Board
+    Game --> "1" MoveValidator : sprawdza ruchy
+    Game "1" --> "0..*" GameListener : powiadamia
+    BoardFormatter ..> Board : wyświetla
