@@ -105,4 +105,19 @@ public class GameSession implements GameListener {
 
         return boardState.toString();
     }
+
+    //Opponent left
+    public void playerDisconnected(Color disconnectedPlayer) {
+
+        // Znajdujemy drugiego gracza
+        Color opponentColor = disconnectedPlayer.opposite();
+
+        // Informujemy przeciwnika o rozłączeniu
+        getPlayer(opponentColor).sendMessage("OPPONENT_LEFT");
+
+        System.out.println(
+                disconnectedPlayer + " disconnected. " +
+                        opponentColor + " was informed."
+        );
+    }
 }

@@ -107,6 +107,10 @@ public class ClientHandler implements Runnable {
             System.out.println(color + " player disconnected.");
 
         } finally {  //Blok, który gwarantuje działanie przy każdym wyjściu try
+            // Informujemy przeciwnika o rozłączeniu gracza
+            if (gameSession != null) {
+                gameSession.playerDisconnected(color);
+            }
 
             try {
                 socket.close();
@@ -114,6 +118,7 @@ public class ClientHandler implements Runnable {
                 System.out.println("Error closing client socket.");
             }
         }
+
 
         System.out.println(color + " connection closed.");
     }
