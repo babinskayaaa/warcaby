@@ -31,7 +31,7 @@ public class Game {
     public synchronized MoveResult makeMove(Color player, Move move) {
         // 1. czy to tura tego gracza
         if (player != currentTurn) {
-            return MoveResult.invalid("Teraz ruch gracza " + currentTurn);
+            return MoveResult.invalid("Not your turn. Current turn: " + currentTurn);
         }
 
         // 2. czy ruch jest zgodny z zasadami

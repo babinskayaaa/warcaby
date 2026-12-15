@@ -17,15 +17,15 @@ public class BasicRules implements MoveValidator {
 
         //na polu startowym musi być nasz pion
         if (piece == null) {
-            return MoveResult.invalid("Na polu " + from + " nie ma piona");
+            return MoveResult.invalid("No piece on field " + from);
         }
         if (piece.getColor() != player) {
-            return MoveResult.invalid("To nie jest Twój pion");
+            return MoveResult.invalid("This is not your piece");
         }
 
         //pole docelowe musi być wolne
         if (!board.isEmpty(to)) {
-            return MoveResult.invalid("Pole " + to + " jest zajęte");
+            return MoveResult.invalid("Field " + to + " is occupied");
         }
 
         // o ile pól się przesuwamy
@@ -47,9 +47,9 @@ public class BasicRules implements MoveValidator {
             if (jumped != null && jumped.getColor() != player) {
                 return MoveResult.capture(middle);
             }
-            return MoveResult.invalid("Można przeskoczyć tylko pion przeciwnika");
+            return MoveResult.invalid("You can only jump over an opponent's piece");
         }
 
-        return MoveResult.invalid("Niedozwolony ruch");
+        return MoveResult.invalid("Illegal move");
     }
 }

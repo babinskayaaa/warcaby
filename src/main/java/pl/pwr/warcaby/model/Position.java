@@ -6,7 +6,7 @@ public class Position {
 
     public Position(int col, int row) {
         if (col < 0 || col > 7 || row < 0 || row > 7) {
-            throw new IllegalArgumentException("Pole poza planszą");
+            throw new IllegalArgumentException("Field outside the board");
         }
         this.col = col;
         this.row = row;
@@ -15,7 +15,7 @@ public class Position {
     public static Position parse(String text) {
         text = text.trim().toUpperCase();
         if (text.length() != 2) {
-            throw new IllegalArgumentException("Niepoprawne pole: " + text);
+            throw new IllegalArgumentException("Invalid field: " + text);
         }
         int col = text.charAt(0) - 'A';
         int row = text.charAt(1) - '1';
