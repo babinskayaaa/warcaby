@@ -62,9 +62,12 @@ public class Server {
                     blackPlayer
             );
 
+            //STATE
             whitePlayer.setGameSession(gameSession);
             blackPlayer.setGameSession(gameSession);
 
+            // Rozpoczynamy partię
+            gameSession.startGame();
 
             // Start separate threads
             // Każdy gracz jest obsługiwany niezależnie. Jeśli jeden z graczy wyśle polecenie,

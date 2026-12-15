@@ -68,6 +68,10 @@ public class ClientHandler implements Runnable {
 
             System.out.println(color + " player connected.");
 
+            if (gameSession != null) {
+                gameSession.playerReady(color);
+            }
+
             while (true) {
 
                 try {

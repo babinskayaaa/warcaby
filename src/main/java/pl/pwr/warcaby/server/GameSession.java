@@ -1,3 +1,4 @@
+
 package pl.pwr.warcaby.server;
 
 import pl.pwr.warcaby.game.Game;
@@ -6,17 +7,26 @@ import pl.pwr.warcaby.model.Color;
 import pl.pwr.warcaby.model.Piece;
 import pl.pwr.warcaby.model.Position;
 import pl.pwr.warcaby.rules.MoveResult;
-
 import pl.pwr.warcaby.model.Move;
+
+// Dodajemy stany sesji
+import pl.pwr.warcaby.server.state.SessionState;
+import pl.pwr.warcaby.server.state.WaitingForPlayersState;
+import pl.pwr.warcaby.server.state.WhiteTurnState;
+import pl.pwr.warcaby.server.state.BlackTurnState;
+import pl.pwr.warcaby.server.state.FinishedState;
 
 public class GameSession implements GameListener {
 
-    //одна сессия должна работать с одной игрой
+    //Jedna sesja powinna obejmować jedną grę.
     private final Game game;
 
-    //2 client handler Чтобы GameSession могла отправлять сообщения конкретному игроку или сразу обоим
+    //2 client handler Aby GameSession mógł wysyłać wiadomości do konkretnego gracza lub do obu graczy jednocześnie
     private final ClientHandler whitePlayer;
     private final ClientHandler blackPlayer;
+
+    // Aktualny stan sesji
+    private SessionState state = new WaitingForPlayersState();
 
     public GameSession(
             Game game,
@@ -28,12 +38,17 @@ public class GameSession implements GameListener {
         this.blackPlayer = blackPlayer;
 
         // Rejestrujemy GameSession jako słuchacza gry
-        // если ход правильный выполнится
+        // Jeśli ruch jest poprawny, zostanie wykonany
         game.addListener(this);
     }
 
-    //метод, который по цвету возвращает соответствующий обработчик
-    //если белый игрок сделал неправильный ход, сервер должен отправить INVALID только ему, а не обоим игрокам
+    // Rozpoczynamy grę po połączeniu obu graczy
+    public synchronized void startGame() {
+        state = new WhiteTurnState();
+    }
+
+    //metoda, która zwraca odpowiedni program obsługi w zależności od koloru
+    //Jeśli grający białymi wykona niedozwolony ruch, serwer powinien wysłać komunikat INVALID tylko do tego gracza, a nie do obu graczy
     private ClientHandler getPlayer(Color color) {
         if (color == Color.WHITE) {
             return whitePlayer;
@@ -42,18 +57,24 @@ public class GameSession implements GameListener {
         return blackPlayer;
     }
 
-    public void handleMove(Color player, Move move) {
-        // Przekazujemy ruch do logiki gry
-        // передаем игре 2 аргумента: кто делает ход, и какой ход
-        MoveResult result = game.makeMove(player, move);
+    public synchronized void handleMove(Color player, Move move) {
+        // Przekazujemy ruch do aktualnego stanu sesji
+        MoveResult result = state.handleMove(game, player, move);
 
         if (!result.isValid()) {
             getPlayer(player).sendMessage("INVALID " + result.getMessage());
+            return;
         }
-        // если ход правильный выполнится game.addListener(this);
+
+        // Zmieniamy stan sesji po poprawnym ruchu
+        if (game.getCurrentTurn() == Color.WHITE) {
+            state = new WhiteTurnState();
+        } else {
+            state = new BlackTurnState();
+        }
     }
 
-    //пишем сообщение когда игрок походил
+    //wysyłamy wiadomość, gdy gracz wykona ruch
     @Override
     public void onMoveMade(Move move, Color player) {
 
@@ -67,18 +88,18 @@ public class GameSession implements GameListener {
         whitePlayer.sendMessage(boardMessage);
         blackPlayer.sendMessage(boardMessage);
 
-        //меняем Current turn на противоположный цвет - ход другого игрока
-        //спрашиваем у игровой логики, кому действительно принадлежит следующий ход
+        //Zmień Current turn na kolor przeciwny – teraz kolej przypada drugiemu graczowi
+        //pytamy logikę gry, do kogo właściwie należy kolejna tura
         Color nextPlayer = game.getCurrentTurn();
 
         getPlayer(nextPlayer).sendMessage("YOUR_TURN");
         getPlayer(nextPlayer.opposite()).sendMessage("OPPONENT_TURN");
     }
 
-    //W	Белая шашка
-    //B	Чёрная шашка
-    //.	Пустая клетка
-    //Разделитель строк доски
+    //W Biały pionek
+    //B Czarny pionek
+    //. Pusta klatka
+    // /-Separator linii planszy
     private String serializeBoard() {
         StringBuilder boardState = new StringBuilder();
 
@@ -107,7 +128,10 @@ public class GameSession implements GameListener {
     }
 
     //Opponent left
-    public void playerDisconnected(Color disconnectedPlayer) {
+    public synchronized void playerDisconnected(Color disconnectedPlayer) {
+
+        // Zmieniamy stan sesji na zakończony
+        state = new FinishedState();
 
         // Znajdujemy drugiego gracza
         Color opponentColor = disconnectedPlayer.opposite();
@@ -119,5 +143,13 @@ public class GameSession implements GameListener {
                 disconnectedPlayer + " disconnected. " +
                         opponentColor + " was informed."
         );
+    }
+
+    public void playerReady(Color player) {
+        if (player == Color.WHITE) {
+            getPlayer(player).sendMessage("YOUR_TURN");
+        } else {
+            getPlayer(player).sendMessage("OPPONENT_TURN");
+        }
     }
 }

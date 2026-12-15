@@ -34,6 +34,9 @@ class GameSessionTest {
                 game, whitePlayer, blackPlayer
         );
 
+        //STATE
+        session.startGame();
+
         Move move = createMove();
 
         when(game.makeMove(Color.WHITE, move))
@@ -56,6 +59,9 @@ class GameSessionTest {
                 game, whitePlayer, blackPlayer
         );
 
+        //State
+        session.startGame();
+
         Move move = createMove();
 
         when(game.makeMove(Color.BLACK, move))
@@ -77,6 +83,9 @@ class GameSessionTest {
         GameSession session = new GameSession(
                 game, whitePlayer, blackPlayer
         );
+
+        //STATE
+        session.startGame();
 
         Move move = createMove();
 
