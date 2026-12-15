@@ -13,7 +13,7 @@ public class Move {
     public static Move parse(String text) {
         String[] parts = text.trim().split("-");
         if (parts.length != 2) {
-            throw new IllegalArgumentException("Ruch musi mieć postać A3-B4");
+            throw new IllegalArgumentException("Move must have the format A3-B4");
         }
         return new Move(Position.parse(parts[0]), Position.parse(parts[1]));
     }
