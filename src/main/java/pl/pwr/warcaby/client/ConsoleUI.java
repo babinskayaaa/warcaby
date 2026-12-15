@@ -7,8 +7,10 @@ import java.util.Scanner;
 public class ConsoleUI {
 
     public void start(PrintWriter writer) {
+        start(writer, new Scanner(System.in));
+    }
 
-        Scanner scanner = new Scanner(System.in);
+    public void start(PrintWriter writer, Scanner scanner) {
 
         System.out.println("Enter your move (A3-B4) or QUIT:");
 
