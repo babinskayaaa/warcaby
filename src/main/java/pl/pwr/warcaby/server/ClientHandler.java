@@ -1,6 +1,7 @@
 package pl.pwr.warcaby.server;
 
 import pl.pwr.warcaby.model.Color;
+import pl.pwr.warcaby.model.Move;
 import pl.pwr.warcaby.protocol.Command;
 import pl.pwr.warcaby.protocol.MoveCommand;
 import pl.pwr.warcaby.protocol.QuitCommand;
@@ -14,6 +15,8 @@ import java.io.PrintWriter;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 
+import pl.pwr.warcaby.model.Position;
+
 // obsługuje komunikację między serwerem a konkretnym graczem
 // (grającym białymi lub czarnymi) w ramach oddzielnego wątku
 
@@ -23,32 +26,43 @@ public class ClientHandler implements Runnable {
     private final Socket socket;
     private final Color color;
 
+
+    private PrintWriter writer;   //umożliwia wysyłanie wiadomości do określonego klienta z poziomu innych metod
+    private GameSession gameSession;  //umożliwia wysyłanie poleceń do współdzielonej sesji gry
+
     public ClientHandler(Socket socket, Color color) {
         this.socket = socket;
         this.color = color;
     }
 
+    public void sendMessage(String message) {
+        writer.println(message);
+    }
+
+    public void setGameSession(GameSession gameSession) {
+        this.gameSession = gameSession;
+    }
+
     //jest wykonywane równolegle dla białych i dla czarnych
     @Override
     public void run() {
+        try {
+            //strumień wyjściowy
+            //pole obiektu ClientHandler, a nie zmienna lokalna
+            //metoda sendMessage() będzie mogła korzystać z tego pola również po uruchomieniu wątku
+            writer = new PrintWriter(
+                    socket.getOutputStream(),
+                    true
+            );
 
-        try (
-                //strumień wejściowy
-                //UTF-8 (aby uniknąć problemów ze znakami cyrylickimi lub polskimi)
-                BufferedReader reader = new BufferedReader(
-                        new InputStreamReader(
-                                socket.getInputStream(),
-                                StandardCharsets.UTF_8
-                        )
-                );
-
-                //strumień wyjściowy
-                PrintWriter writer = new PrintWriter(
-                        socket.getOutputStream(),
-                        true
-                )
-        ) {
-
+            //strumień wejściowy
+            //UTF-8 (aby uniknąć problemów ze znakami cyrylickimi i polskimi)
+            BufferedReader reader = new BufferedReader(
+                    new InputStreamReader(
+                            socket.getInputStream(),
+                            StandardCharsets.UTF_8
+                    )
+            );
 
             writer.println("WELCOME " + color);
 
@@ -57,7 +71,7 @@ public class ClientHandler implements Runnable {
             while (true) {
 
                 try {
-                    //Metoda blokuje wątek i czeka, aż klient wyśle ​​ciąg znaków,
+                    //Metoda blokuje wątek i czeka, aż klient wyśle ciąg znaków,
                     //a następnie przekształca tekst w obiekt polecenia
                     Command command = Protocol.readCommand(reader);
 
@@ -67,14 +81,15 @@ public class ClientHandler implements Runnable {
                     }
 
                     if (command instanceof MoveCommand) {
+                        MoveCommand moveCommand = (MoveCommand) command;
 
-                        MoveCommand move = (MoveCommand) command;
-
-                        System.out.println(
-                                color + " wants to move from "
-                                        + move.getFrom() + " to " + move.getTo()
+                        //превращаем, например, строку "A3" в объект Position
+                        Move move = new Move(
+                                Position.parse(moveCommand.getFrom()),
+                                Position.parse(moveCommand.getTo())
                         );
 
+                        gameSession.handleMove(color, move);
                     } else if (command instanceof QuitCommand) {
 
                         System.out.println(color + " player wants to quit.");

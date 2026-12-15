@@ -1,6 +1,7 @@
 
 package pl.pwr.warcaby.server;
 
+import pl.pwr.warcaby.game.Game;
 import pl.pwr.warcaby.model.Color;
 
 import java.io.IOException;
@@ -40,6 +41,20 @@ public class Server {
 
             ClientHandler blackPlayer =
                     new ClientHandler(blackSocket, Color.BLACK);
+
+            //oba programy obsługi będą odwoływać się do tej samej sesji,
+            //a sesja będzie odwoływać się do tej samej gry
+            Game game = new Game();
+
+            GameSession gameSession = new GameSession(
+                    game,
+                    whitePlayer,
+                    blackPlayer
+            );
+
+            whitePlayer.setGameSession(gameSession);
+            blackPlayer.setGameSession(gameSession);
+
 
             // Start separate threads
             // Każdy gracz jest obsługiwany niezależnie. Jeśli jeden z graczy wyśle polecenie,
