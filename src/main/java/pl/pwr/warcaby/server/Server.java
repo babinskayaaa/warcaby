@@ -13,9 +13,19 @@ public class Server {
 
     private static final int PORT = 5000;
 
+    //aby mogli podłączyć własny port (w celach testowych)
+    private final int port;
+
+    public Server() {
+        this(PORT);
+    }
+
+    public Server(int port) {
+        this.port = port;
+    }
     public void start() {
         //otwiera port, do którego inne programy mogą się łączyć z serwerem
-        try (ServerSocket serverSocket = new ServerSocket(PORT)) {
+        try (ServerSocket serverSocket = new ServerSocket(port)) {
 
             System.out.println("Server started on port " + PORT);
             System.out.println("Waiting for players...");

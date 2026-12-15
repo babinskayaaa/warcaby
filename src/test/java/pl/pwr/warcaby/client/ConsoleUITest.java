@@ -26,7 +26,8 @@ public class ConsoleUITest {
         consoleUI.start(writer, scanner);
 
         assertEquals(
-                "MOVE A3-B4\nQUIT\n",
+                "MOVE A3-B4" + System.lineSeparator()
+                        + "QUIT" + System.lineSeparator(),
                 output.toString()
         );
     }
