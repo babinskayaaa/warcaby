@@ -1,0 +1,65 @@
+package pl.pwr.warcaby.rules;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import java.util.List;
+
+import org.junit.jupiter.api.Test;
+
+import pl.pwr.warcaby.model.Board;
+import pl.pwr.warcaby.model.Color;
+import pl.pwr.warcaby.model.Move;
+import pl.pwr.warcaby.model.Piece;
+import pl.pwr.warcaby.model.Position;
+
+class CheckersRulesTest {
+
+    private final CheckersRules rules = new CheckersRules();
+
+    private void pion(Board board, String field, Color color) {
+        board.placePiece(Position.parse(field), new Piece(color));
+    }
+
+    private void damka(Board board, String field, Color color) {
+        board.placePiece(Position.parse(field), new Piece(color, true));
+    }
+
+    @Test
+    void naPoczatkuBialeMaja7Ruchow() {
+        assertEquals(7, rules.legalMoves(Board.createInitial(), Color.WHITE).size());
+    }
+
+    @Test
+    void pionIdzieTylkoDoPrzodu() {
+        Board board = new Board();
+        pion(board, "D4", Color.WHITE);
+        assertEquals(List.of(Move.parse("D4-E5"), Move.parse("D4-C5")), rules.legalMoves(board, Color.WHITE));
+    }
+
+    @Test
+    void czarnyPionIdzieWDol() {
+        Board board = new Board();
+        pion(board, "D4", Color.BLACK);
+        assertEquals(List.of(Move.parse("D4-E3"), Move.parse("D4-C3")), rules.legalMoves(board, Color.BLACK));
+    }
+
+    @Test
+    void damkaChodziODowolnaLiczbePolWeWszystkichKierunkach() {
+        Board board = new Board();
+        damka(board, "D4", Color.WHITE);
+        List<Move> moves = rules.legalMoves(board, Color.WHITE);
+        assertEquals(13, moves.size());
+        assertTrue(moves.contains(Move.parse("D4-H8")));
+        assertTrue(moves.contains(Move.parse("D4-A1")));
+    }
+
+    @Test
+    void damkaZatrzymujeSiePrzedWlasnymPionem() {
+        Board board = new Board();
+        damka(board, "A1", Color.WHITE);
+        pion(board, "D4", Color.WHITE);
+        List<Move> moves = rules.legalMoves(board, Color.WHITE);
+        assertTrue(moves.contains(Move.parse("A1-C3")));
+        assertFalse(moves.contains(Move.parse("A1-E5")));
+    }
+}
