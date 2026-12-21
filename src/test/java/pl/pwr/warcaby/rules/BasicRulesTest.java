@@ -2,6 +2,8 @@ package pl.pwr.warcaby.rules;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.util.List;
+
 import org.junit.jupiter.api.Test;
 
 import pl.pwr.warcaby.model.Board;
@@ -76,8 +78,7 @@ class BasicRulesTest {
         board.placePiece(Position.parse("E5"), new Piece(Color.BLACK));
         MoveResult result = rules.validate(board, Move.parse("D4-F6"), Color.WHITE);
         assertTrue(result.isValid());
-        assertEquals(Position.parse("E5"), result.getCaptured());
-    }
+        assertEquals(List.of(Position.parse("E5")), result.getCaptured());    }
 
     @Test
     void bicieDoTylu() {
@@ -86,8 +87,7 @@ class BasicRulesTest {
         board.placePiece(Position.parse("C3"), new Piece(Color.BLACK));
         MoveResult result = rules.validate(board, Move.parse("D4-B2"), Color.WHITE);
         assertTrue(result.isValid());
-        assertEquals(Position.parse("C3"), result.getCaptured());
-    }
+        assertEquals(List.of(Position.parse("C3")), result.getCaptured());    }
 
     @Test
     void nieMoznaBicSwojegoPiona() {

@@ -1,5 +1,7 @@
 package pl.pwr.warcaby.rules;
 
+import java.util.List;
+
 import pl.pwr.warcaby.model.Board;
 import pl.pwr.warcaby.model.Color;
 import pl.pwr.warcaby.model.Move;
@@ -45,8 +47,7 @@ public class BasicRules implements MoveValidator {
             Position middle = new Position(from.getCol() + dCol / 2, from.getRow() + dRow / 2);
             Piece jumped = board.getPiece(middle);
             if (jumped != null && jumped.getColor() != player) {
-                return MoveResult.capture(middle);
-            }
+            return MoveResult.capture(List.of(middle));            }
             return MoveResult.invalid("You can only jump over an opponent's piece");
         }
 

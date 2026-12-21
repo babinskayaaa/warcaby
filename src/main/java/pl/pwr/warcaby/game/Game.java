@@ -9,6 +9,7 @@ import pl.pwr.warcaby.model.Move;
 import pl.pwr.warcaby.rules.BasicRules;
 import pl.pwr.warcaby.rules.MoveResult;
 import pl.pwr.warcaby.rules.MoveValidator;
+import pl.pwr.warcaby.model.Position;
 
 // Gra – jedyne miejsce, przez które serwer komunikuje się z logiką
 public class Game {
@@ -42,8 +43,8 @@ public class Game {
 
         // 3. wykonanie ruchu
         board.movePiece(move.getFrom(), move.getTo());
-        if (result.isCapture()) {
-            board.removePiece(result.getCaptured());
+        for (Position captured : result.getCaptured()) {
+            board.removePiece(captured);
         }
 
         // 4. zmiana tury

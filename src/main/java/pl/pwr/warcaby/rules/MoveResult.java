@@ -1,31 +1,31 @@
 package pl.pwr.warcaby.rules;
 
+import java.util.List;
+
 import pl.pwr.warcaby.model.Position;
 
+// Wynik sprawdzenia ruchu
 public class MoveResult {
-    private final boolean valid;// czy ruch jest poprawny
-    private final String message;// komunikat, np. powód błędu
-    private final Position captured;// zbity pion (null = nie było bicia)
+    private final boolean valid;
+    private final String message;
+    private final List<Position> captured;
 
-    private MoveResult(boolean valid, String message, Position captured) {
+    private MoveResult(boolean valid, String message, List<Position> captured) {
         this.valid = valid;
         this.message = message;
         this.captured = captured;
     }
 
-    // zwykły poprawny ruch
     public static MoveResult ok() {
-        return new MoveResult(true, "OK", null);
+        return new MoveResult(true, "OK", List.of());
     }
 
-    // poprawne bicie – zapamiętujemy, który pion zbito
-    public static MoveResult capture(Position captured) {
-        return new MoveResult(true, "OK", captured);
+    public static MoveResult capture(List<Position> captured) {
+        return new MoveResult(true, "OK", List.copyOf(captured));
     }
 
-    // ruch niepoprawny, z powodem
     public static MoveResult invalid(String reason) {
-        return new MoveResult(false, reason, null);
+        return new MoveResult(false, reason, List.of());
     }
 
     public boolean isValid() {
@@ -36,11 +36,11 @@ public class MoveResult {
         return message;
     }
 
-    public Position getCaptured() {
+    public List<Position> getCaptured() {
         return captured;
     }
 
     public boolean isCapture() {
-        return captured != null;
+        return !captured.isEmpty();
     }
 }
