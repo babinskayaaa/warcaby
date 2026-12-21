@@ -14,7 +14,7 @@ public class Board {
     }
 
     // tworzy planszę z ustawieniem początkowym:
-    // białe w rzędach 1-3, czarne w rzędach 6-8, tylko na ciemnych polach
+    // białe w rzędach 1-3, czarne w rzędach 6-8, tylko na ciemnych polach po 12 pionów
     public static Board createInitial() {
         Board board = new Board();
         for (int col = 0; col < 8; col++) {

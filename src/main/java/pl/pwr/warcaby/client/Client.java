@@ -63,3 +63,4 @@ public class Client {
         client.start();
     }
 }
+//java -cp target/classes pl.pwr.warcaby.server.Server
