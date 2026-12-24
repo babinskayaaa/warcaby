@@ -62,4 +62,58 @@ class CheckersRulesTest {
         assertTrue(moves.contains(Move.parse("A1-C3")));
         assertFalse(moves.contains(Move.parse("A1-E5")));
     }
+
+    //bicie
+    @Test
+    void bicieDoPrzodu() {
+        Board board = new Board();
+        pion(board, "D4", Color.WHITE);
+        pion(board, "E5", Color.BLACK);
+        assertEquals(List.of(Move.parse("D4-F6")), rules.legalMoves(board, Color.WHITE));
+    }
+
+    @Test
+    void bicieDoTylu() {
+        Board board = new Board();
+        pion(board, "D4", Color.WHITE);
+        pion(board, "C3", Color.BLACK);
+        assertEquals(List.of(Move.parse("D4-B2")), rules.legalMoves(board, Color.WHITE));
+    }
+
+    @Test
+    void bicieJestObowiazkowe() {
+        Board board = new Board();
+        pion(board, "D4", Color.WHITE);
+        pion(board, "E5", Color.BLACK);
+        pion(board, "A3", Color.WHITE);
+        List<Move> moves = rules.legalMoves(board, Color.WHITE);
+        assertEquals(List.of(Move.parse("D4-F6")), moves);
+        assertFalse(moves.contains(Move.parse("A3-B4")));
+    }
+
+    @Test
+    void nieMoznaBicSwojegoPiona() {
+        Board board = new Board();
+        pion(board, "D4", Color.WHITE);
+        pion(board, "E5", Color.WHITE);
+        assertFalse(rules.legalMoves(board, Color.WHITE).contains(Move.parse("D4-F6")));
+    }
+
+    @Test
+    void damkaBijeZDalekaILadujeNaDowolnymWolnymPolu() {
+        Board board = new Board();
+        damka(board, "A1", Color.WHITE);
+        pion(board, "D4", Color.BLACK);
+        assertEquals(List.of(Move.parse("A1-E5"), Move.parse("A1-F6"), Move.parse("A1-G7"), Move.parse("A1-H8")),
+                rules.legalMoves(board, Color.WHITE));
+    }
+
+    @Test
+    void damkaNieMozePrzeskoczycDwochPionowNaraz() {
+        Board board = new Board();
+        damka(board, "A1", Color.WHITE);
+        pion(board, "C3", Color.BLACK);
+        pion(board, "D4", Color.BLACK);
+        assertFalse(rules.legalMoves(board, Color.WHITE).contains(Move.parse("A1-E5")));
+    }
 }

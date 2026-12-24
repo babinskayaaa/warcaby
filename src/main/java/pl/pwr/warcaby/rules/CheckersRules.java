@@ -14,7 +14,9 @@ public class CheckersRules {
 
     private static final int[][] DIRECTIONS = {{1, 1}, {-1, 1}, {1, -1}, {-1, -1}};
 
+    // jeśli jest bicie, trzeba bić – wtedy zwykłe ruchy są niedozwolone
     public List<Move> legalMoves(Board board, Color player) {
+        List<Move> captures = new ArrayList<>();
         List<Move> simpleMoves = new ArrayList<>();
         for (int col = 0; col < 8; col++) {
             for (int row = 0; row < 8; row++) {
@@ -23,12 +25,66 @@ public class CheckersRules {
                 if (piece == null || piece.getColor() != player) {
                     continue;
                 }
+                addCaptures(board, piece, start, captures);
                 addSimpleMoves(board, piece, start, simpleMoves);
             }
         }
+        if (!captures.isEmpty()) {
+            return captures;
+        }
         return simpleMoves;
     }
+    
+        // pojedyncze bicie: skok nad pionem przeciwnika
+    private void addCaptures(Board board, Piece piece, Position start, List<Move> result) {
+        for (int[] dir : DIRECTIONS) {
+            Position victim = findVictim(board, piece, start, dir);
+            if (victim == null) {
+                continue;
+            }
+            for (Position landing : findLandings(board, piece, victim, dir)) {
+                result.add(new Move(start, landing));
+            }
+        }
+    }
 
+    // pion przeciwnika, którego można przeskoczyć w danym kierunku (albo null)
+    private Position findVictim(Board board, Piece piece, Position from, int[] dir) {
+        int col = from.getCol() + dir[0];
+        int row = from.getRow() + dir[1];
+        if (piece.isKing()) {
+            while (isOnBoard(col, row) && board.isEmpty(new Position(col, row))) {
+                col += dir[0];
+                row += dir[1];
+            }
+        }
+        if (!isOnBoard(col, row)) {
+            return null;
+        }
+        Position position = new Position(col, row);
+        Piece other = board.getPiece(position);
+        if (other == null || other.getColor() == piece.getColor()) {
+            return null;
+        }
+        return position;
+    }
+
+    // wolne pola za zbijanym pionem: pion ląduje tuż za nim, damka na dowolnym wolnym polu
+    private List<Position> findLandings(Board board, Piece piece, Position victim, int[] dir) {
+        List<Position> landings = new ArrayList<>();
+        int col = victim.getCol() + dir[0];
+        int row = victim.getRow() + dir[1];
+        while (isOnBoard(col, row) && board.isEmpty(new Position(col, row))) {
+            landings.add(new Position(col, row));
+            if (!piece.isKing()) {
+                break;
+            }
+            col += dir[0];
+            row += dir[1];
+        }
+        return landings;
+    }
+    
     // zwykły ruch: pion o jedno pole do przodu, damka o dowolną liczbę wolnych pól
     private void addSimpleMoves(Board board, Piece piece, Position start, List<Move> result) {
         int forward = piece.getColor() == Color.WHITE ? 1 : -1;
