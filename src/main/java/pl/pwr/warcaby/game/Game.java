@@ -6,7 +6,7 @@ import java.util.List;
 import pl.pwr.warcaby.model.Board;
 import pl.pwr.warcaby.model.Color;
 import pl.pwr.warcaby.model.Move;
-import pl.pwr.warcaby.rules.BasicRules;
+import pl.pwr.warcaby.rules.CheckersRules;
 import pl.pwr.warcaby.rules.MoveResult;
 import pl.pwr.warcaby.rules.MoveValidator;
 import pl.pwr.warcaby.model.Position;
@@ -20,8 +20,7 @@ public class Game {
 
     // zwykła gra: plansza początkowa i podstawowe zasady
     public Game() {
-        this(Board.createInitial(), new BasicRules());
-    }
+        this(Board.createInitial(), new CheckersRules());    }
 
     // gra z własną planszą i zasadami (przydaje się w testach)
     public Game(Board board, MoveValidator rules) {

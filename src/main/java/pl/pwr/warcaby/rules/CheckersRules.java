@@ -10,11 +10,35 @@ import pl.pwr.warcaby.model.Piece;
 import pl.pwr.warcaby.model.Position;
 
 // Zasady 1-8: ruchy pionów i damek, bicie wielokrotne i przymus bicia
-public class CheckersRules {
+public class CheckersRules implements MoveValidator {
 
     private static final int[][] DIRECTIONS = {{1, 1}, {-1, 1}, {1, -1}, {-1, -1}};
 
+    @Override
+    public MoveResult validate(Board board, Move move, Color player) {
+        Piece piece = board.getPiece(move.getFrom());
+        if (piece == null) {
+            return MoveResult.invalid("No piece on field " + move.getFrom());
+        }
+        if (piece.getColor() != player) {
+            return MoveResult.invalid("This is not your piece");
+        }
+        List<Move> legal = legalMoves(board, player);
+        if (!legal.contains(move)) {
+            if (!legal.isEmpty() && !findCaptured(board, legal.get(0), player).isEmpty()) {
+                return MoveResult.invalid("You must capture the maximum number of pieces");
+            }
+            return MoveResult.invalid("Illegal move");
+        }
+        List<Position> captured = findCaptured(board, move, player);
+        if (captured.isEmpty()) {
+            return MoveResult.ok();
+        }
+        return MoveResult.capture(captured);
+    }
+
     // jeśli jest bicie, dozwolone są tylko bicia z największą liczbą zbitych pionów
+    @Override
     public List<Move> legalMoves(Board board, Color player) {
         List<Move> captures = new ArrayList<>();
         List<Move> simpleMoves = new ArrayList<>();
@@ -54,7 +78,7 @@ public class CheckersRules {
         }
         return result;
     }
-    
+
     // szuka wszystkich ciągów bić; zbite piony zostają na planszy do końca ruchu
     private void findCaptures(Board board, Piece piece, List<Position> path,
                               List<Position> captured, List<Move> result) {
@@ -80,7 +104,8 @@ public class CheckersRules {
     }
 
     // pion przeciwnika, którego można przeskoczyć w danym kierunku (albo null)
-    private Position findVictim(Board board, Piece piece, Position from, int[] dir, List<Position> captured) {
+    private Position findVictim(Board board, Piece piece, Position from, int[] dir,
+                                List<Position> captured) {
         int col = from.getCol() + dir[0];
         int row = from.getRow() + dir[1];
         if (piece.isKing()) {
@@ -134,6 +159,30 @@ public class CheckersRules {
                 row += dir[1];
             }
         }
+    }
+
+    // zbite piony to piony przeciwnika stojące między kolejnymi polami drogi
+    private List<Position> findCaptured(Board board, Move move, Color player) {
+        List<Position> captured = new ArrayList<>();
+        List<Position> path = move.getPath();
+        for (int i = 0; i + 1 < path.size(); i++) {
+            Position from = path.get(i);
+            Position to = path.get(i + 1);
+            int dCol = Integer.signum(to.getCol() - from.getCol());
+            int dRow = Integer.signum(to.getRow() - from.getRow());
+            int col = from.getCol() + dCol;
+            int row = from.getRow() + dRow;
+            while (col != to.getCol()) {
+                Position position = new Position(col, row);
+                Piece piece = board.getPiece(position);
+                if (piece != null && piece.getColor() != player) {
+                    captured.add(position);
+                }
+                col += dCol;
+                row += dRow;
+            }
+        }
+        return captured;
     }
 
     private boolean isOnBoard(int col, int row) {

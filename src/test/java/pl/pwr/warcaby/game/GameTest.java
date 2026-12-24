@@ -12,7 +12,7 @@ import pl.pwr.warcaby.model.Color;
 import pl.pwr.warcaby.model.Move;
 import pl.pwr.warcaby.model.Piece;
 import pl.pwr.warcaby.model.Position;
-import pl.pwr.warcaby.rules.BasicRules;
+import pl.pwr.warcaby.rules.CheckersRules;
 
 class GameTest {
 
@@ -58,7 +58,7 @@ class GameTest {
         Board board = new Board();
         board.placePiece(Position.parse("D4"), new Piece(Color.WHITE));
         board.placePiece(Position.parse("E5"), new Piece(Color.BLACK));
-        Game game = new Game(board, new BasicRules());
+        Game game = new Game(board, new CheckersRules());
 
         assertTrue(game.makeMove(Color.WHITE, Move.parse("D4-F6")).isValid());
 
