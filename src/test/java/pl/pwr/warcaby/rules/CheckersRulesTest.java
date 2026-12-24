@@ -116,4 +116,55 @@ class CheckersRulesTest {
         pion(board, "D4", Color.BLACK);
         assertFalse(rules.legalMoves(board, Color.WHITE).contains(Move.parse("A1-E5")));
     }
+
+    //bicie wielokrotne
+
+    @Test
+    void bicieWielokrotne() {
+        Board board = new Board();
+        pion(board, "C3", Color.WHITE);
+        pion(board, "D4", Color.BLACK);
+        pion(board, "F6", Color.BLACK);
+        assertEquals(List.of(Move.parse("C3-E5-G7")), rules.legalMoves(board, Color.WHITE));
+    }
+
+    @Test
+    void nieMoznaPrzerwacBiciaWielokrotnego() {
+        Board board = new Board();
+        pion(board, "C3", Color.WHITE);
+        pion(board, "D4", Color.BLACK);
+        pion(board, "F6", Color.BLACK);
+        assertFalse(rules.legalMoves(board, Color.WHITE).contains(Move.parse("C3-E5")));
+    }
+
+    @Test
+    void trzebaWybracBicieZNajwiekszaLiczbaPionow() {
+        Board board = new Board();
+        pion(board, "C3", Color.WHITE);
+        pion(board, "B4", Color.BLACK);
+        pion(board, "D4", Color.BLACK);
+        pion(board, "F6", Color.BLACK);
+        assertEquals(List.of(Move.parse("C3-E5-G7")), rules.legalMoves(board, Color.WHITE));
+    }
+
+    @Test
+    void damkaBijeWielokrotnie() {
+        Board board = new Board();
+        damka(board, "A1", Color.WHITE);
+        pion(board, "C3", Color.BLACK);
+        pion(board, "F6", Color.BLACK);
+        List<Move> moves = rules.legalMoves(board, Color.WHITE);
+        assertTrue(moves.contains(Move.parse("A1-E5-G7")));
+        assertFalse(moves.contains(Move.parse("A1-D4")));
+    }
+
+    @Test
+    void nieMoznaPrzeskoczycDwaRazyTegoSamegoPiona() {
+        Board board = new Board();
+        damka(board, "A1", Color.WHITE);
+        pion(board, "C3", Color.BLACK);
+        List<Move> moves = rules.legalMoves(board, Color.WHITE);
+        assertTrue(moves.contains(Move.parse("A1-D4")));
+        assertFalse(moves.contains(Move.parse("A1-D4-A1")));
+    }
 }

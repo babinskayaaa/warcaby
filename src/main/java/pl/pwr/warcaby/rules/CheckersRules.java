@@ -14,7 +14,7 @@ public class CheckersRules {
 
     private static final int[][] DIRECTIONS = {{1, 1}, {-1, 1}, {1, -1}, {-1, -1}};
 
-    // jeśli jest bicie, trzeba bić – wtedy zwykłe ruchy są niedozwolone
+    // jeśli jest bicie, dozwolone są tylko bicia z największą liczbą zbitych pionów
     public List<Move> legalMoves(Board board, Color player) {
         List<Move> captures = new ArrayList<>();
         List<Move> simpleMoves = new ArrayList<>();
@@ -25,31 +25,62 @@ public class CheckersRules {
                 if (piece == null || piece.getColor() != player) {
                     continue;
                 }
-                addCaptures(board, piece, start, captures);
+                // pion na czas szukania znika z pola startowego, bo je opuszcza
+                board.removePiece(start);
+                List<Position> path = new ArrayList<>();
+                path.add(start);
+                findCaptures(board, piece, path, new ArrayList<>(), captures);
+                board.placePiece(start, piece);
                 addSimpleMoves(board, piece, start, simpleMoves);
             }
         }
-        if (!captures.isEmpty()) {
-            return captures;
+        if (captures.isEmpty()) {
+            return simpleMoves;
         }
-        return simpleMoves;
+        return longest(captures);
+    }
+
+    // tylko ruchy z najdłuższą drogą, czyli z największą liczbą zbitych pionów
+    private List<Move> longest(List<Move> captures) {
+        int max = 0;
+        for (Move move : captures) {
+            max = Math.max(max, move.getPath().size());
+        }
+        List<Move> result = new ArrayList<>();
+        for (Move move : captures) {
+            if (move.getPath().size() == max) {
+                result.add(move);
+            }
+        }
+        return result;
     }
     
-        // pojedyncze bicie: skok nad pionem przeciwnika
-    private void addCaptures(Board board, Piece piece, Position start, List<Move> result) {
+    // szuka wszystkich ciągów bić; zbite piony zostają na planszy do końca ruchu
+    private void findCaptures(Board board, Piece piece, List<Position> path,
+                              List<Position> captured, List<Move> result) {
+        Position current = path.get(path.size() - 1);
+        boolean canContinue = false;
         for (int[] dir : DIRECTIONS) {
-            Position victim = findVictim(board, piece, start, dir);
+            Position victim = findVictim(board, piece, current, dir, captured);
             if (victim == null) {
                 continue;
             }
             for (Position landing : findLandings(board, piece, victim, dir)) {
-                result.add(new Move(start, landing));
+                canContinue = true;
+                path.add(landing);
+                captured.add(victim);
+                findCaptures(board, piece, path, captured, result);
+                path.remove(path.size() - 1);
+                captured.remove(captured.size() - 1);
             }
+        }
+        if (!canContinue && !captured.isEmpty()) {
+            result.add(new Move(path));
         }
     }
 
     // pion przeciwnika, którego można przeskoczyć w danym kierunku (albo null)
-    private Position findVictim(Board board, Piece piece, Position from, int[] dir) {
+    private Position findVictim(Board board, Piece piece, Position from, int[] dir, List<Position> captured) {
         int col = from.getCol() + dir[0];
         int row = from.getRow() + dir[1];
         if (piece.isKing()) {
@@ -63,7 +94,7 @@ public class CheckersRules {
         }
         Position position = new Position(col, row);
         Piece other = board.getPiece(position);
-        if (other == null || other.getColor() == piece.getColor()) {
+        if (other == null || other.getColor() == piece.getColor() || captured.contains(position)) {
             return null;
         }
         return position;
@@ -84,7 +115,7 @@ public class CheckersRules {
         }
         return landings;
     }
-    
+
     // zwykły ruch: pion o jedno pole do przodu, damka o dowolną liczbę wolnych pól
     private void addSimpleMoves(Board board, Piece piece, Position start, List<Move> result) {
         int forward = piece.getColor() == Color.WHITE ? 1 : -1;
