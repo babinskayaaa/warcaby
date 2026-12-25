@@ -79,4 +79,67 @@ class GameTest {
         assertEquals(1, otrzymane.size());
         assertEquals("C3-D4", otrzymane.get(0).toString());
     }
+
+    //damka
+
+    @Test
+    void bialyPionNaOstatnimRzedzieZostajeDamka() {
+        Board board = new Board();
+        board.placePiece(Position.parse("B7"), new Piece(Color.WHITE));
+        board.placePiece(Position.parse("H6"), new Piece(Color.BLACK));
+        Game game = new Game(board, new CheckersRules());
+
+        game.makeMove(Color.WHITE, Move.parse("B7-A8"));
+
+        assertTrue(board.getPiece(Position.parse("A8")).isKing());
+    }
+
+    @Test
+    void czarnyPionNaPierwszymRzedzieZostajeDamka() {
+        Board board = new Board();
+        board.placePiece(Position.parse("H2"), new Piece(Color.WHITE));
+        board.placePiece(Position.parse("B2"), new Piece(Color.BLACK));
+        Game game = new Game(board, new CheckersRules());
+
+        game.makeMove(Color.WHITE, Move.parse("H2-G3"));
+        game.makeMove(Color.BLACK, Move.parse("B2-A1"));
+
+        assertTrue(board.getPiece(Position.parse("A1")).isKing());
+    }
+
+    @Test
+    void pionPrzechodzacyPrzezOstatniRzadWBiciuNieZostajeDamka() {
+        Board board = new Board();
+        board.placePiece(Position.parse("C6"), new Piece(Color.WHITE));
+        board.placePiece(Position.parse("D7"), new Piece(Color.BLACK));
+        board.placePiece(Position.parse("F7"), new Piece(Color.BLACK));
+        board.placePiece(Position.parse("A1"), new Piece(Color.BLACK));
+        Game game = new Game(board, new CheckersRules());
+
+        assertTrue(game.makeMove(Color.WHITE, Move.parse("C6-E8-G6")).isValid());
+
+        assertFalse(board.getPiece(Position.parse("G6")).isKing());
+    }
+
+    @Test
+    void bicieWielokrotneZdejmujeWszystkiePiony() {
+        Board board = new Board();
+        board.placePiece(Position.parse("C3"), new Piece(Color.WHITE));
+        board.placePiece(Position.parse("D4"), new Piece(Color.BLACK));
+        board.placePiece(Position.parse("F6"), new Piece(Color.BLACK));
+        board.placePiece(Position.parse("A7"), new Piece(Color.BLACK));
+        Game game = new Game(board, new CheckersRules());
+
+        assertTrue(game.makeMove(Color.WHITE, Move.parse("C3-E5-G7")).isValid());
+
+        assertTrue(board.isEmpty(Position.parse("D4")));
+        assertTrue(board.isEmpty(Position.parse("F6")));
+        assertNotNull(board.getPiece(Position.parse("G7")));
+    }
+
+    @Test
+    void dozwoloneRuchyNaPoczatku() {
+        Game game = new Game();
+        assertEquals(7, game.getLegalMoves().size());
+    }
 }
