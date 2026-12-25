@@ -1,7 +1,9 @@
 package pl.pwr.warcaby.game;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import pl.pwr.warcaby.model.Board;
 import pl.pwr.warcaby.model.Color;
@@ -14,22 +16,34 @@ import pl.pwr.warcaby.rules.MoveValidator;
 
 // Gra – jedyne miejsce, przez które serwer komunikuje się z logiką
 public class Game {
+    private static final int DRAW_KING_MOVES = 15;
+    private static final int DRAW_REPETITIONS = 3;
+
     private final Board board;
     private final MoveValidator rules;
     private final List<GameListener> listeners = new ArrayList<>();
-    private Color currentTurn = Color.WHITE; // zaczynają białe
+    private Color currentTurn = Color.WHITE;
+    private GameStatus status = GameStatus.IN_PROGRESS;
+    private int kingMovesWithoutCapture = 0;
+    private final Map<String, Integer> positionCount = new HashMap<>();
 
-    // zwykła gra: plansza początkowa i podstawowe zasady
+    // zwykła gra: plansza początkowa i zasady warcabów
     public Game() {
         this(Board.createInitial(), new CheckersRules());
     }
+
     // gra z własną planszą i zasadami (przydaje się w testach)
     public Game(Board board, MoveValidator rules) {
         this.board = board;
         this.rules = rules;
+        rememberPosition();
     }
 
     public synchronized MoveResult makeMove(Color player, Move move) {
+        if (status != GameStatus.IN_PROGRESS) {
+            return MoveResult.invalid("The game is over");
+        }
+
         // 1. czy to tura tego gracza
         if (player != currentTurn) {
             return MoveResult.invalid("Not your turn. Current turn: " + currentTurn);
@@ -49,6 +63,13 @@ public class Game {
         }
         promoteIfNeeded(piece, move.getTo());
 
+        // licznik do remisu: ruchy damek bez bicia
+        if (piece.isKing() && !result.isCapture()) {
+            kingMovesWithoutCapture++;
+        } else {
+            kingMovesWithoutCapture = 0;
+        }
+
         // 4. zmiana tury
         currentTurn = currentTurn.opposite();
 
@@ -56,11 +77,24 @@ public class Game {
         for (GameListener listener : listeners) {
             listener.onMoveMade(move, player);
         }
+
+        // 6. czy gra się skończyła
+        checkGameOver();
         return result;
     }
 
-        // wszystkie dozwolone ruchy gracza, który ma turę (dla GUI i bota)
+    // poddanie partii – wygrywa przeciwnik
+    public synchronized void resign(Color player) {
+        if (status == GameStatus.IN_PROGRESS) {
+            finish(GameStatus.wonBy(player.opposite()));
+        }
+    }
+
+    // wszystkie dozwolone ruchy gracza, który ma turę (dla GUI i bota)
     public synchronized List<Move> getLegalMoves() {
+        if (status != GameStatus.IN_PROGRESS) {
+            return List.of();
+        }
         return rules.legalMoves(board, currentTurn);
     }
 
@@ -72,12 +106,42 @@ public class Game {
         }
     }
 
+    // przegrana: brak pionów albo ruchów; remis: 15 ruchów damek bez bicia albo 3 powtórzenia
+    private void checkGameOver() {
+        if (rules.legalMoves(board, currentTurn).isEmpty()) {
+            finish(GameStatus.wonBy(currentTurn.opposite()));
+        } else if (kingMovesWithoutCapture >= DRAW_KING_MOVES) {
+            finish(GameStatus.DRAW);
+        } else if (rememberPosition() >= DRAW_REPETITIONS) {
+            finish(GameStatus.DRAW);
+        }
+    }
+
+    // zapamiętuje układ planszy i zwraca, ile razy już wystąpił
+    private int rememberPosition() {
+        String key = board.snapshot() + currentTurn;
+        int count = positionCount.getOrDefault(key, 0) + 1;
+        positionCount.put(key, count);
+        return count;
+    }
+
+    private void finish(GameStatus result) {
+        status = result;
+        for (GameListener listener : listeners) {
+            listener.onGameOver(result);
+        }
+    }
+
     public void addListener(GameListener listener) {
         listeners.add(listener);
     }
 
     public Color getCurrentTurn() {
         return currentTurn;
+    }
+
+    public GameStatus getStatus() {
+        return status;
     }
 
     public Board getBoard() {

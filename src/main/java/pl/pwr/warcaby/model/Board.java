@@ -72,4 +72,20 @@ public class Board {
         }
         return count;
     }
+    // stan planszy jako tekst, np. do wykrywania powtórzeń: w/b – piony, W/B – damki
+    public String snapshot() {
+        StringBuilder sb = new StringBuilder();
+        for (int row = 0; row < 8; row++) {
+            for (int col = 0; col < 8; col++) {
+                Piece piece = fields[col][row].getPiece();
+                if (piece == null) {
+                    sb.append('.');
+                } else {
+                    char letter = piece.getColor() == Color.WHITE ? 'w' : 'b';
+                    sb.append(piece.isKing() ? Character.toUpperCase(letter) : letter);
+                }
+            }
+        }
+        return sb.toString();
+    }
 }
